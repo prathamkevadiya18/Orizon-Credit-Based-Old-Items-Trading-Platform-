@@ -1,0 +1,19 @@
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <h3>◆ Admin Panel</h3>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">📊 Dashboard</a>
+      <a routerLink="/admin/users" routerLinkActive="active">👥 Users</a>
+      <a routerLink="/admin/products" routerLinkActive="active">📦 Products</a>
+      <a routerLink="/admin/trades" routerLinkActive="active">🔄 Trades</a>
+      <a routerLink="/admin/contacts" routerLinkActive="active">✉️ Messages</a>
+      <div class="sidebar-divider"></div>
+      <a href="javascript:void(0)" (click)="auth.logout()" class="logout-link">⏻ Logout</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <router-outlet></router-outlet>
+  </main>
+</div>

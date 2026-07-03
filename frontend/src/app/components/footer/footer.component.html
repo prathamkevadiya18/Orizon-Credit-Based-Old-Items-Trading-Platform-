@@ -1,0 +1,39 @@
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h2><span class="footer-icon">◆</span> Orizon</h2>
+        <p>Trade your old items for credits and discover amazing deals. A community-driven marketplace where every item
+          gets a second life.</p>
+      </div>
+
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a routerLink="/">Home</a>
+        <a routerLink="/products">Browse Products</a>
+        <a routerLink="/about">About Us</a>
+        <a routerLink="/contact">Contact</a>
+      </div>
+
+      <div class="footer-links">
+        <h4>Categories</h4>
+        <a routerLink="/products" [queryParams]="{category: 'Electronics'}">Electronics</a>
+        <a routerLink="/products" [queryParams]="{category: 'Furniture'}">Furniture</a>
+        <a routerLink="/products" [queryParams]="{category: 'Clothing'}">Clothing</a>
+        <a routerLink="/products" [queryParams]="{category: 'Books'}">Books</a>
+      </div>
+
+      <div class="footer-links">
+        <h4>Account</h4>
+        <a routerLink="/login">Login</a>
+        <a routerLink="/register">Register</a>
+        <a routerLink="/sell">Sell an Item</a>
+        <a routerLink="/my-trades">My Trades</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {{ currentYear }} Orizon. All rights reserved. | Built for community trading.</p>
+    </div>
+  </div>
+</footer>

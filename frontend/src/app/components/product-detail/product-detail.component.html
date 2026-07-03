@@ -1,0 +1,233 @@
+@if (product) {
+<div class="detail-page">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a routerLink="/products" class="breadcrumb-link">Products</a>
+      <span class="breadcrumb-sep">/</span>
+      <a routerLink="/products" class="breadcrumb-link">{{ product.category }}</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">{{ product.title }}</span>
+    </div>
+
+    @if (successMsg) {
+    <div class="success-banner">
+      <div class="success-icon">✓</div>
+      <span>{{ successMsg }}</span>
+    </div>
+    }
+
+    <div class="detail-grid">
+      <!-- Images -->
+      <div class="image-section">
+        <div class="main-image-wrapper">
+          <div class="main-image">
+            @if (product.images && product.images.length > 0) {
+            <img [src]="getImageUrl(product.images[selectedImage])" [alt]="product.title">
+            } @else {
+            <div class="no-image-large">
+              <div class="no-image-icon">📷</div>
+              <span>No Image Available</span>
+            </div>
+            }
+          </div>
+          @if (product.images && product.images.length > 1) {
+          <div class="image-counter">{{ selectedImage + 1 }} / {{ product.images.length }}</div>
+          }
+          @if (product.isFeatured) {
+          <div class="featured-ribbon">★ Featured</div>
+          }
+        </div>
+        @if (product.images && product.images.length > 1) {
+        <div class="image-thumbs">
+          @for (img of product.images; track img; let i = $index) {
+          <div class="thumb" [class.active]="i === selectedImage" (click)="selectImage(i)">
+            <img [src]="getImageUrl(img)" alt="thumbnail">
+          </div>
+          }
+        </div>
+        }
+      </div>
+
+      <!-- Info -->
+      <div class="info-section">
+        <div class="info-card">
+          <!-- Tags -->
+          <div class="product-tags">
+            <span class="tag tag-condition">{{ product.condition }}</span>
+            <span class="tag tag-category">{{ product.category }}</span>
+            @if (product.status !== 'available') {
+            <span class="tag tag-sold">{{ product.status }}</span>
+            }
+          </div>
+
+          <h1 class="product-title">{{ product.title }}</h1>
+
+          <!-- Price -->
+          <div class="price-block">
+            <div class="price-value">
+              <span class="diamond">◆</span>
+              <span class="amount">{{ product.creditPrice }}</span>
+            </div>
+            <span class="price-label">credits</span>
+          </div>
+
+          <!-- Meta -->
+          <div class="meta-row">
+            @if (product.location) {
+            <div class="meta-item">
+              <span class="meta-icon">📍</span>
+              <span>{{ product.location }}</span>
+            </div>
+            }
+            <div class="meta-item">
+              <span class="meta-icon">👁</span>
+              <span>{{ product.views }} views</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-icon">🗓️</span>
+              <span>Listed: {{ formatDate(product.createdAt) }}</span>
+            </div>
+            @if (product.status === 'sold' && product.soldAt) {
+            <div class="meta-item">
+              <span class="meta-icon">✅</span>
+              <span>Sold: {{ formatDate(product.soldAt) }}</span>
+            </div>
+            }
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Description -->
+          <div class="desc-section">
+            <h3 class="section-label">Description</h3>
+            <p class="desc-text">{{ product.description }}</p>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Seller -->
+          <div class="seller-section">
+            <h3 class="section-label">Seller</h3>
+            <div class="seller-card">
+              <div class="seller-avatar">{{ product.seller?.name?.charAt(0)?.toUpperCase() || '?' }}</div>
+              <div class="seller-info">
+                <span class="seller-name">{{ product.seller?.name || 'Unknown Seller' }}</span>
+                <span class="seller-meta">
+                  {{ product.seller?.city || 'Unknown location' }} · {{ product.seller?.totalTrades || 0 }} trades
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Card -->
+        <div class="action-card">
+          @if (product.status === 'available') {
+            @if (isOwnProduct()) {
+            <div class="own-notice">
+              <div class="own-icon"></div>
+              <p>🏷️This is your listing</p>
+              <div class="own-actions">
+                <button class="btn-edit" (click)="editProduct()">Edit</button>
+                <a [routerLink]="['/profile']" [queryParams]="{ tab: 'dashboard' }" class="btn-manage">Manage Listings</a>
+              </div>
+            </div>
+            } @else if (auth.isAdmin()) {
+            <div class="own-notice">
+              <div class="own-icon">🔒</div>
+              <p>Admin accounts cannot purchase items</p>
+            </div>
+            } @else if (hasExistingTrade) {
+              <div class="success-state">
+                
+                @if (existingTradeStatus === 'completed') {
+                <h3>Purchased!</h3>
+                <p>{{ innerSuccessMsg }}</p>
+                }
+                <a [routerLink]="['/profile']" [queryParams]="{ tab: 'trades' }" class="buy-btn">View Trade</a>
+              </div>
+            } @else {
+              @if (innerSuccessMsg) {
+              <div class="success-state">
+                <div class="success-check">✓</div>
+                <h3>Request Sent!</h3>
+                <p>{{ innerSuccessMsg }}</p>
+                <a [routerLink]="['/profile']" [queryParams]="{ tab: 'trades' }" class="buy-btn">Your Trades</a>
+              </div>
+              } @else {
+              <div class="trade-section">
+                <div class="trade-price-row">
+                  <span class="trade-label">Total</span>
+                  <span class="trade-price">◆ {{ product.creditPrice }} credits</span>
+                </div>
+
+                <!-- Buyer details section -->
+                @if (auth.isLoggedIn()) {
+                  @if (isProfileComplete()) {
+                  <div class="buyer-details-box">
+                    <div class="buyer-details-header">
+                      <span class="buyer-details-title">📋 Your Details</span>
+                      <button class="btn-edit-details" (click)="goToEditProfile()">Edit</button>
+                    </div>
+                    <div class="buyer-details-info">
+                      <span>{{ auth.currentUser?.name }}</span>
+                      <span>{{ auth.currentUser?.phone }}</span>
+                      <span>{{ auth.currentUser?.address }}, {{ auth.currentUser?.city }}, {{ auth.currentUser?.state }} - {{ auth.currentUser?.pincode }}</span>
+                    </div>
+                  </div>
+                  } @else {
+                  <button class="btn-add-details" (click)="goToEditProfile()">
+                    📝 Add Your Details
+                  </button>
+                  }
+                }
+
+                @if (errorMsg) {
+                <div class="trade-error">{{ errorMsg }}</div>
+                }
+                <textarea class="trade-input" [(ngModel)]="tradeMessage" placeholder="Add a message to the seller (optional)" rows="3"></textarea>
+                <button class="buy-btn" (click)="initiateTrade()">Buy Now — ◆ {{ product.creditPrice }}</button>
+                @if (!auth.isLoggedIn()) {
+                <p class="login-hint"><a routerLink="/login">Sign in</a> to purchase this item</p>
+                }
+              </div>
+              }
+            }
+          } @else {
+          <div class="sold-state">
+            <div class="sold-icon">🔒 Item {{ product.status }}</div>
+        
+
+            @if (product.buyer && isOwnProduct()) {
+            <div class="sold-buyer-details">
+              <h4 class="sold-buyer-title">📦 Sold To</h4>
+              <div class="sold-buyer-card">
+                <div class="seller-avatar buyer-avatar">{{ product.buyer?.name?.charAt(0)?.toUpperCase() || '?' }}</div>
+                <div class="sold-buyer-info">
+                  <span class="sold-buyer-name">{{ product.buyer?.name || 'Unknown' }}</span>
+                  <span class="sold-buyer-meta">📞 {{ product.buyer?.phone || 'N/A' }}</span>
+                  <span class="sold-buyer-meta">📍 {{ product.buyer?.address ? product.buyer.address + ', ' : '' }}{{ product.buyer?.city || '' }}{{ product.buyer?.state ? ', ' + product.buyer.state : '' }}{{ product.buyer?.pincode ? ' - ' + product.buyer.pincode : '' }}</span>
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+} @else if (!loading) {
+<div class="detail-page">
+  <div class="container">
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h3>Item not found</h3>
+      <p>This listing may have been removed or is no longer available.</p>
+      <a routerLink="/products" class="btn btn-primary">Browse Products</a>
+    </div>
+  </div>
+</div>
+}

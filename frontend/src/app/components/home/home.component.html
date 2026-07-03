@@ -1,0 +1,132 @@
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">◆ Credit-Based Trading Platform</div>
+    <h1>Trade Your Old Items,<br><span>Earn Credits</span></h1>
+    <p>Orizon is a community-driven marketplace where you list your old items, earn credits, and use those credits to
+      get things you actually need. No cash — just fair trades.</p>
+    <div class="hero-actions">
+      <a routerLink="/products" class="btn btn-primary">Browse Items</a>
+      @if (!auth.isLoggedIn()) {
+      <a routerLink="/register" class="btn btn-outline">Join Free — Get 100 Credits</a>
+      } @else if (!auth.isAdmin()) {
+      <a routerLink="/sell" class="btn btn-outline">+ List Your Item</a>
+      }
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <strong>100</strong>
+        <span>Free Credits on Signup</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <strong>10+</strong>
+        <span>Categories</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <strong>Secure</strong>
+        <span>Trading System</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="featured-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Latest Listings</h2>
+        <p class="section-subtitle">Recently added items available for trade</p>
+      </div>
+      <a routerLink="/products" class="btn btn-outline">View All</a>
+    </div>
+
+    
+    <div class="products-grid">
+      @for (product of featuredProducts; track product._id) {
+      <div class="product-card card" (click)="navigateToProduct(product)" style="cursor:pointer;">
+        <div class="product-image">
+          @if (getImageUrl(product)) {
+          <img [src]="getImageUrl(product)" [alt]="product.title">
+          } @else {
+          <div class="no-image">📷</div>
+          }
+          <span class="product-condition badge badge-primary">{{ product.condition }}</span>
+        </div>
+        <div class="product-info">
+          <h3>{{ product.title }}</h3>
+          <p class="product-category">{{ product.category }}</p>
+          <div class="product-bottom">
+            <span class="credit-price">◆ {{ product.creditPrice }} credits</span>
+            @if (product.location) {
+            <span class="product-location">📍 {{ product.location }}</span>
+            }
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-it-works">
+  <div class="container">
+    <h2 class="section-title">How Orizon Works</h2>
+    <p class="section-subtitle">Three simple steps to start trading</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">01</div>
+        <div class="step-icon">📦</div>
+        <h3>List Your Item</h3>
+        <p>Upload photos, set a credit price, and describe your old item. It takes less than a minute.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">02</div>
+        <div class="step-icon">💎</div>
+        <h3>Earn Credits</h3>
+        <p>When someone buys your item, you receive credits. New users start with 100 free credits!</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">03</div>
+        <div class="step-icon">🛒</div>
+        <h3>Trade & Get Items</h3>
+        <p>Use your credits to get items from others. It's a win-win community trading system.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="categories-section">
+  <div class="container">
+    <h2 class="section-title">Browse Categories</h2>
+    <p class="section-subtitle">Find exactly what you're looking for</p>
+    <div class="categories-grid">
+      @for (cat of categories; track cat.name) {
+      <a [routerLink]="['/products']" [queryParams]="{category: cat.name}" class="category-card">
+        <span class="cat-icon">{{ cat.icon }}</span>
+        <span class="cat-name">{{ cat.name }}</span>
+      </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content">
+      <h2>Ready to Start Trading?</h2>
+      <p>Join thousands of users who trade old items for things they actually need. Sign up and get 100 free credits
+        today!</p>
+      @if (!auth.isLoggedIn()) {
+      <a routerLink="/register" class="btn btn-primary">Create Free Account</a>
+      } @else if (!auth.isAdmin()) {
+      <a routerLink="/sell" class="btn btn-primary">List Your First Item</a>
+      }
+    </div>
+  </div>
+</section>

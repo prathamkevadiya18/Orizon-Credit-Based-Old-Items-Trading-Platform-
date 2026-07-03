@@ -1,0 +1,53 @@
+<h1 class="page-title">Trades Management</h1>
+
+<div class="toolbar">
+  <select class="form-control" [(ngModel)]="statusFilter" (change)="loadTrades()" style="width: auto; min-width: 180px;">
+    <option value="">All Trades</option>
+    <option value="pending">Pending</option>
+    <option value="completed">Completed</option>
+    <option value="rejected">Rejected</option>
+    <option value="cancelled">Cancelled</option>
+  </select>
+</div>
+
+@if (errorMessage) {
+  <div class="empty-state">
+    <h3>{{ errorMessage }}</h3>
+    <button class="btn btn-primary btn-sm" (click)="loadTrades()" style="margin-top: 12px;">Retry</button>
+  </div>
+} @else if (loading) {
+  <div class="loading-container">
+    <div class="spinner"></div>
+  </div>
+} @else {
+<div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Buyer</th>
+          <th>Seller</th>
+          <th>Credits</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (trade of trades; track trade._id) {
+          <tr>
+            <td><strong>{{ trade.product?.title || 'N/A' }}</strong></td>
+            <td>{{ trade.buyer?.name || 'N/A' }}</td>
+            <td>{{ trade.seller?.name || 'N/A' }}</td>
+            <td><span class="credit-val">◆ {{ trade.creditAmount }}</span></td>
+            <td><span class="badge" [class]="getStatusClass(trade.status)">{{ trade.status }}</span></td>
+            <td class="date-cell">{{ formatDate(trade.createdAt) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (trades.length === 0) {
+    <div class="empty-state"><h3>No trades found</h3></div>
+  }
+}

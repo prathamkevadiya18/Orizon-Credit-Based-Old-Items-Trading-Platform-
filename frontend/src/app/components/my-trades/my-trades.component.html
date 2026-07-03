@@ -1,0 +1,69 @@
+<div class="page-header">
+  <div class="container">
+    <h1>My Trades</h1>
+    <p>Track your buying and selling activity</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab" [class.active]="activeTab === 'all'" (click)="switchTab('all')">All Trades</button>
+    <button class="tab" [class.active]="activeTab === 'buying'" (click)="switchTab('buying')">Buying</button>
+    <button class="tab" [class.active]="activeTab === 'selling'" (click)="switchTab('selling')">Selling</button>
+  </div>
+
+  @if (message) {
+    <div class="alert" [class.alert-success]="messageType === 'success'" [class.alert-danger]="messageType === 'danger'">{{ message }}</div>
+  }
+
+  @if (!loading && trades.length === 0) {
+    <div class="empty-state">
+      <h3>No trades yet</h3>
+      <p>Start browsing products to make your first trade!</p>
+      <a routerLink="/products" class="btn btn-primary" style="margin-top: 15px;">Browse Items</a>
+    </div>
+  } @else if (!loading) {
+    <div class="trades-list">
+      @for (trade of trades; track trade._id) {
+        <div class="trade-card card">
+          <div class="trade-image">
+            @if (getImageUrl(trade)) {
+              <img [src]="getImageUrl(trade)" alt="product">
+            } @else {
+              <div class="no-img">📦</div>
+            }
+          </div>
+          <div class="trade-info">
+            <div class="trade-header">
+              <h3 [routerLink]="['/product', trade.product?._id || trade.product?.id || trade.product]" style="cursor: pointer; color: #e85d04; text-decoration: underline;">{{ trade.product?.title || 'Product' }}</h3>
+              <span class="badge" [class]="getStatusClass(trade.status)">{{ trade.status }}</span>
+            </div>
+            <div class="trade-meta">
+              <span class="credit-price">◆ {{ trade.creditAmount }} credits</span>
+              <span class="trade-role">
+                @if (isBuyer(trade)) {
+                  Buying from <strong>{{ trade.seller?.name }}</strong>
+                } @else {
+                  Selling to <strong>{{ trade.buyer?.name }}</strong>
+                }
+              </span>
+            </div>
+            @if (trade.message) {
+              <p class="trade-message">"{{ trade.message }}"</p>
+            }
+          </div>
+          <div class="trade-actions">
+            @if (trade.status === 'pending') {
+              @if (isBuyer(trade)) {
+                <button class="btn btn-danger btn-sm" (click)="cancelTrade(trade._id)">Cancel</button>
+              } @else {
+                <button class="btn btn-success btn-sm" (click)="acceptTrade(trade._id)">Accept</button>
+                <button class="btn btn-danger btn-sm" (click)="rejectTrade(trade._id)">Reject</button>
+              }
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

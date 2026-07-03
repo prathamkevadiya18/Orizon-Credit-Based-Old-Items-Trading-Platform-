@@ -1,0 +1,65 @@
+<h1 class="page-title">Users Management</h1>
+
+<div class="toolbar">
+  <div class="search-box">
+    <input type="text" class="form-control" [(ngModel)]="searchQuery" placeholder="Search users..." (keyup.enter)="onSearch()">
+    <button class="btn btn-primary btn-sm" (click)="onSearch()">Search</button>
+  </div>
+</div>
+
+@if (message) {
+  <div class="alert alert-success">{{ message }}</div>
+}
+
+@if (errorMessage) {
+  <div class="alert alert-danger">{{ errorMessage }} <button class="btn btn-sm btn-primary" style="margin-left:12px" (click)="loadUsers()">Retry</button></div>
+}
+
+<div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Credits</th>
+          <th>Trades</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users; track user._id) {
+          <tr>
+            <td>
+              <div class="user-cell">
+                <span class="mini-avatar">{{ user.name?.charAt(0)?.toUpperCase() }}</span>
+                <div>
+                  <strong>{{ user.name }}</strong>
+                  <small>{{ user.city || 'N/A' }}</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ user.email }}</td>
+            <td>
+              <span class="credit-val">◆ {{ user.credits }}</span>
+            </td>
+            <td>{{ user.totalTrades || 0 }}</td>
+            <td><span class="badge" [class.badge-warning]="user.role === 'admin'" [class.badge-info]="user.role === 'user'">{{ user.role }}</span></td>
+            <td><span class="badge" [class.badge-success]="user.isActive" [class.badge-danger]="!user.isActive">{{ user.isActive ? 'Active' : 'Inactive' }}</span></td>
+            <td>
+              <div class="action-btns">
+                <button class="btn btn-sm" [class.btn-danger]="user.isActive" [class.btn-success]="!user.isActive" (click)="toggleUser(user._id)">
+                  {{ user.isActive ? 'Disable' : 'Enable' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" style="text-align:center; padding: 32px; color: #888;">No users found</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>

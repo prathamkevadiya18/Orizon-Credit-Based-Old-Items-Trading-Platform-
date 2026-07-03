@@ -1,0 +1,88 @@
+<div class="container">
+  @if (topMessage) {
+    <div class="success-banner">
+      <div class="success-icon">✓</div>
+      <span>{{ topMessage }}</span>
+    </div>
+  }
+
+  <div class="filters-bar">
+    <div class="search-box">
+      <input type="text" class="form-control" [(ngModel)]="searchQuery" placeholder="Search items..." (input)="onSearchInput()" (keyup.enter)="onSearch()">
+      <button class="search-btn" (click)="onSearch()">Search</button>
+    </div>
+    <div class="filter-group">
+      <select class="form-control" [(ngModel)]="selectedCategory" (change)="onFilterChange()">
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+      <select class="form-control" [(ngModel)]="selectedCondition" (change)="onFilterChange()">
+        <option value="">All Conditions</option>
+        @for (cond of conditions; track cond) {
+          @if (cond) {
+            <option [value]="cond">{{ cond }}</option>
+          }
+        }
+      </select>
+      <select class="form-control" [(ngModel)]="sortBy" (change)="onFilterChange()">
+        <option value="-createdAt">Newest First</option>
+        <option value="createdAt">Oldest First</option>
+        <option value="creditPrice">Price: Low to High</option>
+        <option value="-creditPrice">Price: High to Low</option>
+        <option value="-views">Most Viewed</option>
+      </select>
+    </div>
+  </div>
+
+  <p class="results-count">{{ totalProducts }} items found</p>
+
+  @if (loaded && products.length === 0) {
+    <div class="empty-state">
+      <h3>No items found</h3>
+      <p>Try changing your filters or search query</p>
+    </div>
+  } @else if (loaded && products.length > 0) {
+    <div class="products-grid">
+      @for (product of products; track product._id) {
+        <div class="product-card card" (mouseenter)="prefetchProduct(product._id)" (click)="navigateToProduct(product)">
+          <div class="product-image">
+            @if (getImageUrl(product)) {
+              <img [src]="getImageUrl(product)" [alt]="product.title">
+            } @else {
+              <div class="no-image">📷</div>
+            }
+            <span class="condition-badge badge badge-primary">{{ product.condition }}</span>
+            @if (product.isFeatured) {
+              <span class="featured-badge">★ Featured</span>
+            }
+          </div>
+          <div class="product-info">
+            <h3>{{ product.title }}</h3>
+            <p class="product-category">{{ product.category }}</p>
+            <div class="product-meta">
+              <span class="credit-price">◆ {{ product.creditPrice }} credits</span>
+              @if (product.location) {
+                <span class="location">📍 {{ product.location }}</span>
+              }
+            </div>
+            <div class="product-footer">
+              <span class="seller-name">by {{ product.seller?.name }}</span>
+              <span class="views">👁 {{ product.views }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (totalPages > 1) {
+      <div class="pagination">
+        <button class="page-btn" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">← Prev</button>
+        @for (page of getPages(); track page) {
+          <button class="page-btn" [class.active]="page === currentPage" (click)="goToPage(page)">{{ page }}</button>
+        }
+        <button class="page-btn" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next →</button>
+      </div>
+    }
+  }
+</div>

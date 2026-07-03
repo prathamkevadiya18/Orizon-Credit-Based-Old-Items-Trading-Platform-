@@ -1,0 +1,120 @@
+<h1 class="page-title">Dashboard</h1>
+
+@if (errorMessage) {
+  <div class="loading-state">
+    <p>{{ errorMessage }}</p>
+    <a routerLink="/" class="view-all" style="margin-top: 8px; display:inline-block;">Go Home →</a>
+  </div>
+} @else {
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(232,93,4,0.1); color: #e85d04;">👥</div>
+      <div>
+        <div class="stat-number">{{ stats?.totalUsers || '—' }}</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(45,106,79,0.1); color: #2d6a4f;">📦</div>
+      <div>
+        <div class="stat-number">{{ stats?.totalProducts || '—' }}</div>
+        <div class="stat-label">Total Products</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(0,119,182,0.1); color: #0077b6;">🔄</div>
+      <div>
+        <div class="stat-number">{{ stats?.completedTrades || '—' }}</div>
+        <div class="stat-label">Completed Trades</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(244,140,6,0.1); color: #f48c06;">⏳</div>
+      <div>
+        <div class="stat-number">{{ stats?.pendingTrades || '—' }}</div>
+        <div class="stat-label">Pending Trades</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(45,106,79,0.1); color: #2d6a4f;">✓</div>
+      <div>
+        <div class="stat-number">{{ stats?.availableProducts || '—' }}</div>
+        <div class="stat-label">Available Items</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(208,0,0,0.1); color: #d00000;">✉️</div>
+      <div>
+        <div class="stat-number">{{ stats?.unreadMessages || '—' }}</div>
+        <div class="stat-label">Unread Messages</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <h3>Recent Users</h3>
+        <a routerLink="/admin/users" class="view-all">View All →</a>
+      </div>
+      <div class="list">
+        @for (user of recentUsers; track user._id) {
+          <div class="list-item">
+            <div class="list-avatar">{{ user.name.charAt(0).toUpperCase() }}</div>
+            <div class="list-info">
+              <strong>{{ user.name }}</strong>
+              <span>{{ user.email }}</span>
+            </div>
+            <span class="badge" [class.badge-success]="user.isActive" [class.badge-danger]="!user.isActive">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+        }
+        @if (recentUsers.length === 0) {
+          <p class="no-data">No users yet</p>
+        }
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <h3>Recent Trades</h3>
+        <a routerLink="/admin/trades" class="view-all">View All →</a>
+      </div>
+      <div class="list">
+        @for (trade of recentTrades; track trade._id) {
+          <div class="list-item">
+            <div class="list-info">
+              <strong>{{ trade.product?.title || 'Product' }}</strong>
+              <span>{{ trade.buyer?.name }} → {{ trade.seller?.name }}</span>
+            </div>
+            <div style="text-align:right">
+              <span class="credit-val">◆ {{ trade.creditAmount }}</span>
+              <span class="badge badge-info" style="display: block; margin-top: 4px;">{{ trade.status }}</span>
+            </div>
+          </div>
+        }
+        @if (recentTrades.length === 0) {
+          <p class="no-data">No trades yet</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (categoryStats.length > 0) {
+    <div class="dash-card" style="margin-top: 24px;">
+      <h3 style="margin-bottom: 16px;">Category Distribution</h3>
+      <div class="category-bars">
+        @for (cat of categoryStats; track cat._id) {
+          <div class="cat-bar-item">
+            <span class="cat-name">{{ cat._id }}</span>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" [style.width.%]="(cat.count / (categoryStats[0]?.count || 1)) * 100"></div>
+            </div>
+            <span class="cat-count">{{ cat.count }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+}

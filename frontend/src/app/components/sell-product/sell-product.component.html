@@ -1,0 +1,115 @@
+<div class="sell-page">
+  <div class="container sell-container">
+    @if (error) {
+      <div class="alert-box error">{{ error }}</div>
+    }
+    @if (success) {
+      <div class="alert-box success">{{ success }}</div>
+    }
+
+    <form (ngSubmit)="onSubmit()" novalidate>
+      <fieldset [disabled]="isSubmitted" style="border: none; padding: 0; margin: 0;">
+        <div class="sell-layout">
+          <div class="images-panel">
+            <div class="panel-card">
+              <div class="panel-title">
+                Photos
+                <small>{{ imagePreviews.length }}/4</small>
+              </div>
+
+              <div class="images-grid">
+                @for (preview of imagePreviews; track $index) {
+                  <div class="img-card" [class.main]="$index === 0">
+                    <img [src]="preview" alt="Product image">
+                    <div class="img-overlay">
+                      @if ($index === 0) {
+                        <span class="main-badge">Main</span>
+                      }
+                      <button type="button" class="img-remove" (click)="removeImage($index)">X</button>
+                    </div>
+                  </div>
+                }
+
+                @if (imagePreviews.length < 4) {
+                  <label for="imageUpload" class="img-card add-card">
+                    <span class="add-icon">+</span>
+                    <span class="add-text">Add Photo</span>
+                    <input type="file" id="imageUpload" (change)="onFileSelect($event)" multiple accept="image/*" style="display: none;">
+                  </label>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="details-panel">
+            <div class="panel-card">
+              <div class="panel-title">Item Details</div>
+
+              <div class="field">
+                <label>Title *</label>
+                <input type="text" class="input" [(ngModel)]="title" name="title" placeholder="What are you selling?" minlength="3" maxlength="100">
+                <div class="char-count">{{ title.length }}/100</div>
+              </div>
+
+              <div class="field">
+                <label>Description *</label>
+                <textarea class="input textarea" [(ngModel)]="description" name="description" rows="5" placeholder="Condition, features, reason for selling..." minlength="10" maxlength="1000"></textarea>
+                <div class="char-count">{{ description.length }}/1000</div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label>Category *</label>
+                  <select class="input" [(ngModel)]="category" name="category">
+                    <option value="">Select</option>
+                    @for (cat of categories; track cat) {
+                      <option [value]="cat">{{ cat }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Condition *</label>
+                  <select class="input" [(ngModel)]="condition" name="condition">
+                    <option value="">Select</option>
+                    @for (cond of conditions; track cond) {
+                      <option [value]="cond">{{ cond }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-title">Pricing and Location</div>
+              <div class="field-row">
+                <div class="field">
+                  <label>Credits *</label>
+                  <div class="price-input-wrap">
+                    <input type="number" class="input price-input" [(ngModel)]="creditPrice" name="creditPrice" min="1" placeholder="0">
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Location</label>
+                  <input type="text" class="input" [(ngModel)]="location" name="location" placeholder="City / Area">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="details-panel">
+        @if (isSubmitted) {
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="save-btn"  (click)="goToMyListings()">My Listing</button>
+            <button type="button" class="save-btn1"  (click)="resetForm()" [disabled]="loading">List Another Item</button>
+          </div>
+        } @else {
+          <div class="details-panel">
+            <button type="submit" class="save-btn" [disabled]="loading">List Item </button>
+          </div>
+        }
+      </div>
+    </form>
+  </div>
+</div>
