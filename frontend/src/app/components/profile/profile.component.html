@@ -1,0 +1,249 @@
+<div class="profile-dashboard">
+  @if (message) {
+  <div class="alert-toast" [class.alert-success]="messageType === 'success'"
+    [class.alert-danger]="messageType === 'danger'">
+    {{ messageType === 'success' ? '✓ ' : '✕ ' }}{{ message }}
+  </div>
+  }
+
+  <!-- Sidebar -->
+  <aside class="profile-sidebar">
+    <div class="user-profile-header">
+      <div class="avatar-xxl">{{ (auth.currentUser?.name || name || 'U').charAt(0).toUpperCase() }}</div>
+      <h2>{{ auth.currentUser?.name || name || 'User' }}</h2>
+      <p class="user-email">{{ auth.currentUser?.email || '' }}</p>
+      @if (auth.currentUser?.city) {
+      <p class="user-city">📍 {{ auth.currentUser?.city }}</p>
+      }
+
+      <div class="credits-badge">
+        <span class="credit-icon">◆</span>
+        <span class="credit-amount">{{ auth.currentUser?.credits ?? 0 }}</span>
+        <span class="credit-label">Credits</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn" [class.active]="activeTab === 'dashboard'" (click)="activeTab = 'dashboard'">
+        <span class="nav-icon">📦</span> My Listings
+      </button>
+      <button class="nav-btn" [class.active]="activeTab === 'trades'" (click)="switchToTrades()">
+        <span class="nav-icon">⇄</span> All Trades
+      </button>
+      <button class="nav-btn" [class.active]="activeTab === 'edit'" (click)="activeTab = 'edit'">
+        <span class="nav-icon">⚙️</span> Edit Profile
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button type="button" class="btn-logout-sidebar" (click)="logout()">
+        <span class="nav-icon">⏻</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="profile-main">
+    <div class="content-header">
+      <h1>
+        @if (activeTab === 'dashboard') { My Listings }
+        @if (activeTab === 'trades') { Trade Activity }
+        @if (activeTab === 'edit') { Profile Settings }
+      </h1>
+      <div class="header-actions">
+        <a routerLink="/products" class="btn btn-outline">🔍 Browse Items</a>
+        <a routerLink="/sell" class="btn btn-primary">+ Sell Product</a>
+      </div>
+    </div>
+
+    <!-- Stats Row (Visible on Listings and Trades) -->
+    @if (activeTab === 'dashboard' || activeTab === 'trades') {
+    <div class="quick-stats">
+      <div class="stat-item">
+        <span class="stat-val">{{ profileStats.activeListings }}</span>
+        <span class="stat-name">Active Listings</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">{{ profileStats.pendingTrades }}</span>
+        <span class="stat-name">Pending Trades</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">{{ profileStats.completedTrades }}</span>
+        <span class="stat-name">Completed</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">{{ profileStats.soldListings }}</span>
+        <span class="stat-name">Items Sold</span>
+      </div>
+    </div>
+    }
+
+    <div class="content-body">
+      <!-- My Listings Tab -->
+      @if (activeTab === 'dashboard') {
+      <div class="filter-pills">
+        <button class="pill" [class.active]="listingFilter === 'all'" (click)="filterListings('all')">All</button>
+        <button class="pill" [class.active]="listingFilter === 'available'"
+          (click)="filterListings('available')">Active</button>
+        <button class="pill" [class.active]="listingFilter === 'sold'"
+          (click)="filterListings('sold')">Completed</button>
+      </div>
+
+      @if (productsLoaded && !productsSyncing && filteredProducts.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>No {{ listingFilter === 'all' ? '' : listingFilter }} listings</h3>
+        <p>{{ listingFilter === 'all' ? 'List your first item and start earning credits!' : 'No items in this category.'
+          }}</p>
+        @if (listingFilter === 'all') {
+        <a routerLink="/sell" class="btn btn-primary mt-3">+ List an Item</a>
+        }
+      </div>
+      } @else if (filteredProducts.length > 0) {
+      <div class="premium-grid">
+        @for (product of filteredProducts; track product._id) {
+        <div class="premium-card" (click)="openListing(product)">
+          <div class="card-img-wrapper">
+            @if (getImageUrl(product)) {
+            <img [src]="getImageUrl(product)" [alt]="product.title">
+            } @else {
+            <div class="no-img">📦</div>
+            }
+            <div class="status-badge" [class.available]="product.status === 'available'"
+              [class.sold]="product.status === 'sold'">{{ product.status }}</div>
+          </div>
+          <div class="card-content">
+            <h4>{{ product.title }}</h4>
+            <div class="card-meta">
+              <span class="price">◆ {{ product.creditPrice }}</span>
+              <span class="category">{{ product.category }}</span>
+            </div>
+            <div class="card-footer">
+              @if (product.status === 'sold') {
+              <span class="btn-status completed">✓ Completed</span>
+              } @else {
+              <button class="btn-action edit"
+                (click)="$event.stopPropagation(); editProduct(product._id)">Edit</button>
+              <button class="btn-action delete"
+                (click)="$event.stopPropagation(); deleteProduct(product._id)">Delete</button>
+              }
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+      }
+      }
+
+      <!-- All Trades Tab -->
+      @if (activeTab === 'trades') {
+      <div class="filter-pills">
+        <button class="pill" [class.active]="tradeFilter === 'all'" (click)="filterTrades('all')">All</button>
+        <button class="pill" [class.active]="tradeFilter === 'buying'" (click)="filterTrades('buying')">Buying</button>
+        <button class="pill" [class.active]="tradeFilter === 'selling'"
+          (click)="filterTrades('selling')">Selling</button>
+      </div>
+
+      @if (!tradesLoaded) {
+      <div class="empty-state">
+        <div class="empty-icon">⏳</div>
+        <h3>Loading trades...</h3>
+      </div>
+      } @else if (filteredTrades.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">⇄</div>
+        <h3>No trades yet</h3>
+        <p>Start trading to see your activity here.</p>
+      </div>
+      } @else {
+      <div class="trades-list">
+        @for (trade of filteredTrades; track trade._id) {
+        <div class="trade-item">
+          <div class="trade-img">
+            @if (getTradeImageUrl(trade)) {
+            <img [src]="getTradeImageUrl(trade)" alt="product">
+            } @else {
+            <div class="no-img">📦</div>
+            }
+          </div>
+          <div class="trade-details">
+            <div class="trade-top-row">
+              <h3 [routerLink]="['/product', trade.product?._id || trade.product?.id || trade.product]" style="cursor: pointer; color: var(--primary-color); text-decoration: underline;">{{ trade.product?.title || 'Product' }}</h3>
+              <span class="trade-status-badge {{ trade.status }}">{{ trade.status }}</span>
+            </div>
+            <div class="trade-mid-row">
+              <span class="trade-price">◆ {{ trade.creditAmount }} credits</span>
+              <span class="trade-participant">
+                @if (trade.buyer?._id === auth.currentUser?.id) {
+                Buying from <strong>{{ trade.seller?.name }}</strong>
+                } @else {
+                Selling to <strong>{{ trade.buyer?.name }}</strong>
+                }
+              </span>
+            </div>
+            @if (trade.message) {
+            <div class="trade-msg">"{{ trade.message }}"</div>
+            }
+          </div>
+          <div class="trade-actions">
+            @if (trade.status === 'pending') {
+            @if (trade.buyer?._id === auth.currentUser?.id) {
+            <button class="btn btn-outline-danger" (click)="cancelTrade(trade._id)">Cancel</button>
+            } @else {
+            <button class="btn btn-success" (click)="acceptTrade(trade._id)">Accept</button>
+            <button class="btn btn-outline-danger" (click)="rejectTrade(trade._id)">Reject</button>
+            }
+            }
+          </div>
+        </div>
+        }
+      </div>
+      }
+      }
+
+      <!-- Edit Profile Tab -->
+      @if (activeTab === 'edit') {
+      <div class="auth-card">
+        
+        <form (ngSubmit)="updateProfile()">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="name" name="name" required placeholder="Your full name">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" class="form-control" [(ngModel)]="phone" name="phone" placeholder="Phone number">
+            </div>
+            <div class="form-group">
+              <label>City</label>
+              <input type="text" class="form-control" [(ngModel)]="city" name="city" placeholder="Your city">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>State</label>
+              <input type="text" class="form-control" [(ngModel)]="state" name="state" placeholder="Your state">
+            </div>
+            <div class="form-group">
+              <label>Pincode</label>
+              <input type="text" class="form-control" [(ngModel)]="pincode" name="pincode" placeholder="6-digit pincode" maxlength="6">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Address</label>
+            <input type="text" class="form-control" [(ngModel)]="address" name="address" placeholder="Street address">
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-btn" [disabled]="loading">
+            {{ loading ? 'Saving...' : 'Save Changes' }}
+          </button>
+        </form>
+      </div>
+      }
+    </div>
+  </main>
+</div>

@@ -1,0 +1,29 @@
+<h1 class="page-title">Contact Messages</h1>
+
+<div class="contacts-list">
+    @for (c of contacts; track c._id) {
+      <div class="contact-card" [class.unread]="!c.isRead">
+        <div class="card-header">
+          <div>
+            <strong class="sender">{{ c.name }}</strong>
+            <span class="email">{{ c.email }}</span>
+          </div>
+          <div class="meta">
+            <span class="date">{{ formatDate(c.createdAt) }}</span>
+            @if (!c.isRead) {
+              <span class="badge-new">New</span>
+            }
+          </div>
+        </div>
+        <h4 class="subject">{{ c.subject }}</h4>
+        <p class="message">{{ c.message }}</p>
+        @if (!c.isRead) {
+          <button class="btn-mark-read" (click)="markRead(c._id)">Mark as Read</button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (contacts.length === 0) {
+    <div class="empty-state"><h3>No messages yet</h3></div>
+  }

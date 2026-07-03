@@ -1,0 +1,41 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <a routerLink="/" class="logo" (click)="closeMobile()">
+      <span class="logo-icon">◆</span>
+      <span class="logo-text">Orizon</span>
+    </a>
+
+    <div class="nav-links" [class.active]="mobileOpen">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMobile()">Home</a>
+      <a routerLink="/products" routerLinkActive="active" (click)="closeMobile()">Browse</a>
+      <a routerLink="/about" routerLinkActive="active" (click)="closeMobile()">About</a>
+      <a routerLink="/contact" routerLinkActive="active" (click)="closeMobile()">Contact</a>
+
+      @if (auth.currentUser$ | async; as user) {
+        @if (user.role === 'admin') {
+          <a routerLink="/admin" routerLinkActive="active" (click)="closeMobile()" class="admin-link">Admin</a>
+        }
+        <div class="user-section">
+          <button type="button" (click)="goToProfile()" class="user-info">
+            <span class="user-avatar">{{ user.name.charAt(0).toUpperCase() }}</span>
+            <span class="user-name">{{ user.name }}</span>
+            <span class="user-credits">◆ {{ user.credits }}</span>
+          </button>
+        </div>
+      } @else {
+        <div class="auth-buttons">
+          <a routerLink="/login" (click)="closeMobile()" class="btn-login">Login</a>
+          <a routerLink="/register" (click)="closeMobile()" class="btn-register">Register</a>
+        </div>
+      }
+    </div>
+
+    <button class="mobile-toggle" (click)="toggleMobile()">
+      @if (mobileOpen) {
+        <span>✕</span>
+      } @else {
+        <span>☰</span>
+      }
+    </button>
+  </div>
+</nav>

@@ -1,0 +1,79 @@
+<h1 class="page-title">Products Management</h1>
+
+<div class="toolbar">
+  <div class="search-box">
+    <input type="text" class="form-control" [(ngModel)]="searchQuery" placeholder="Search products..."
+      (keyup.enter)="onSearch()">
+    <select class="form-control" [(ngModel)]="statusFilter" (change)="loadProducts()">
+      <option value="">All Status</option>
+      <option value="available">Available</option>
+      <option value="sold">Sold</option>
+      <option value="removed">Removed</option>
+    </select>
+    <button class="btn btn-primary btn-sm" (click)="onSearch()">Search</button>
+  </div>
+</div>
+
+@if (message) {
+<div class="alert alert-success">{{ message }}</div>
+}
+
+@if (errorMessage) {
+<div class="alert alert-danger">{{ errorMessage }} <button class="btn btn-sm btn-primary" style="margin-left:12px"
+    (click)="loadProducts()">Retry</button></div>
+}
+
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Seller</th>
+        <th>Status</th>
+        <th>Featured</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (product of products; track product._id) {
+      <tr>
+        <td>
+          <div class="product-cell">
+            <div class="product-thumb">
+              @if (getImageUrl(product)) {
+              <img [src]="getImageUrl(product)" alt="">
+              } @else {
+              <span>📦</span>
+              }
+            </div>
+            <div>
+              <strong>{{ product.title }}</strong>
+              <small>{{ product.condition }}</small>
+            </div>
+          </div>
+        </td>
+        <td>{{ product.category }}</td>
+        <td><span class="credit-val">◆ {{ product.creditPrice }}</span></td>
+        <td>{{ product.seller?.name || 'N/A' }}</td>
+        <td><span class="badge" [class.badge-success]="product.status === 'available'"
+            [class.badge-danger]="product.status === 'sold'" [class.badge-info]="product.status === 'reserved'">{{
+            product.status }}</span></td>
+        <td>
+          <button class="feature-btn" [class.featured]="product.isFeatured" (click)="toggleFeature(product._id)">
+            {{ product.isFeatured ? '★' : '☆' }}
+          </button>
+        </td>
+        <td>
+          <button class="btn btn-danger btn-sm" (click)="removeProduct(product._id)">Remove</button>
+        </td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="7" style="text-align:center; padding: 32px; color: #888;">No products found</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
